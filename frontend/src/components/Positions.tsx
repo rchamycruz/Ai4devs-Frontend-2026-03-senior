@@ -112,7 +112,7 @@ const Positions: React.FC = () => {
                                             </Button>
                                             <Button
                                                 variant="secondary"
-                                                onClick={() => alert(`Editar posición: ${position.title} (ID: ${position.id})`)}
+                                                onClick={() => navigate(`/positions/${position.id}/edit`)}
                                             >
                                                 Editar
                                             </Button>

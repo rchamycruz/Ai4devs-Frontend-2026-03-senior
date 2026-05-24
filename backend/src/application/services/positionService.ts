@@ -27,6 +27,55 @@ export const getAllPositionsService = async () => {
     }
 };
 
+export const getPositionByIdService = async (positionId: number) => {
+    try {
+        const position = await prisma.position.findUnique({
+            where: { id: positionId },
+        });
+        if (!position) throw new Error('Position not found');
+        return position;
+    } catch (error) {
+        if (error instanceof Error && error.message === 'Position not found') throw error;
+        console.error('Error retrieving position:', error);
+        throw new Error('Error retrieving position');
+    }
+};
+
+export const updatePositionService = async (positionId: number, data: {
+    title?: string;
+    status?: string;
+    location?: string;
+    description?: string;
+    requirements?: string;
+    salaryMin?: number | null;
+    salaryMax?: number | null;
+    applicationDeadline?: string | null;
+}) => {
+    try {
+        const updated = await prisma.position.update({
+            where: { id: positionId },
+            data: {
+                ...(data.title !== undefined && { title: data.title }),
+                ...(data.status !== undefined && { status: data.status }),
+                ...(data.location !== undefined && { location: data.location }),
+                ...(data.description !== undefined && { description: data.description }),
+                ...(data.requirements !== undefined && { requirements: data.requirements }),
+                ...(data.salaryMin !== undefined && { salaryMin: data.salaryMin }),
+                ...(data.salaryMax !== undefined && { salaryMax: data.salaryMax }),
+                ...(data.applicationDeadline !== undefined && {
+                    applicationDeadline: data.applicationDeadline
+                        ? new Date(data.applicationDeadline)
+                        : null,
+                }),
+            },
+        });
+        return updated;
+    } catch (error) {
+        console.error('Error updating position:', error);
+        throw new Error('Error updating position');
+    }
+};
+
 export const getCandidatesByPositionService = async (positionId: number) => {
     try {
         const applications = await prisma.application.findMany({

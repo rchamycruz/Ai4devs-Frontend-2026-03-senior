@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { getAllPositionsService, getCandidatesByPositionService, getInterviewFlowByPositionService } from '../../application/services/positionService';
+import { getAllPositionsService, getPositionByIdService, updatePositionService, getCandidatesByPositionService, getInterviewFlowByPositionService } from '../../application/services/positionService';
 
 export const getAllPositions = async (req: Request, res: Response) => {
     try {
@@ -10,6 +10,36 @@ export const getAllPositions = async (req: Request, res: Response) => {
             res.status(500).json({ message: 'Error retrieving positions', error: error.message });
         } else {
             res.status(500).json({ message: 'Error retrieving positions', error: String(error) });
+        }
+    }
+};
+
+export const getPositionById = async (req: Request, res: Response) => {
+    try {
+        const positionId = parseInt(req.params.id);
+        const position = await getPositionByIdService(positionId);
+        res.status(200).json(position);
+    } catch (error) {
+        if (error instanceof Error && error.message === 'Position not found') {
+            res.status(404).json({ message: 'Position not found' });
+        } else if (error instanceof Error) {
+            res.status(500).json({ message: 'Error retrieving position', error: error.message });
+        } else {
+            res.status(500).json({ message: 'Error retrieving position', error: String(error) });
+        }
+    }
+};
+
+export const updatePosition = async (req: Request, res: Response) => {
+    try {
+        const positionId = parseInt(req.params.id);
+        const updated = await updatePositionService(positionId, req.body);
+        res.status(200).json(updated);
+    } catch (error) {
+        if (error instanceof Error) {
+            res.status(500).json({ message: 'Error updating position', error: error.message });
+        } else {
+            res.status(500).json({ message: 'Error updating position', error: String(error) });
         }
     }
 };

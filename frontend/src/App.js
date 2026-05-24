@@ -5,6 +5,7 @@ import RecruiterDashboard from './components/RecruiterDashboard';
 import AddCandidate from './components/AddCandidateForm'; 
 import Positions from './components/Positions'; 
 import PositionKanban from './components/PositionKanban';
+import EditPosition from './components/EditPosition';
 
 const App = () => {
   return (
@@ -14,6 +15,7 @@ const App = () => {
         <Route path="/add-candidate" element={<AddCandidate />} /> {/* Agrega esta línea */}
         <Route path="/positions" element={<Positions />} />
         <Route path="/positions/:id" element={<PositionKanban />} />
+        <Route path="/positions/:id/edit" element={<EditPosition />} />
       </Routes>
     </BrowserRouter>
   );

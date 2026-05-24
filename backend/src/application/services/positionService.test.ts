@@ -1,4 +1,4 @@
-import { getCandidatesByPositionService, getAllPositionsService } from './positionService';
+import { getCandidatesByPositionService, getAllPositionsService, getPositionByIdService, updatePositionService } from './positionService';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -10,6 +10,8 @@ jest.mock('@prisma/client', () => {
     },
     position: {
       findMany: jest.fn(),
+      findUnique: jest.fn(),
+      update: jest.fn(),
     },
   };
   return { PrismaClient: jest.fn(() => mockPrisma) };
@@ -70,6 +72,34 @@ describe('getAllPositionsService', () => {
   it('should throw when DB fails', async () => {
     jest.spyOn(prisma.position, 'findMany').mockRejectedValue(new Error('DB error'));
     await expect(getAllPositionsService()).rejects.toThrow('Error retrieving positions');
+  });
+});
+
+describe('getPositionByIdService', () => {
+  it('should return a position by ID', async () => {
+    const mockPosition = { id: 1, title: 'Senior Engineer', status: 'Open', location: 'Remote' };
+    jest.spyOn(prisma.position, 'findUnique').mockResolvedValue(mockPosition as any);
+    const result = await getPositionByIdService(1);
+    expect(result).toMatchObject({ id: 1, title: 'Senior Engineer' });
+  });
+
+  it('should throw "Position not found" when no record exists', async () => {
+    jest.spyOn(prisma.position, 'findUnique').mockResolvedValue(null);
+    await expect(getPositionByIdService(999)).rejects.toThrow('Position not found');
+  });
+});
+
+describe('updatePositionService', () => {
+  it('should update and return the updated position', async () => {
+    const updated = { id: 1, title: 'Updated Title', status: 'Closed', location: 'Madrid' };
+    jest.spyOn(prisma.position, 'update').mockResolvedValue(updated as any);
+    const result = await updatePositionService(1, { title: 'Updated Title', status: 'Closed' });
+    expect(result).toMatchObject({ id: 1, title: 'Updated Title' });
+  });
+
+  it('should throw when DB update fails', async () => {
+    jest.spyOn(prisma.position, 'update').mockRejectedValue(new Error('DB error'));
+    await expect(updatePositionService(1, { title: 'X' })).rejects.toThrow('Error updating position');
   });
 });
 

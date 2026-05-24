@@ -150,3 +150,65 @@ Crear un plan para todo lo siguiente y guardarlo en `docs/IA/first-plan.md`.
 - `backend/src/application/services/positionService.test.ts` — añadido `id: 1` al mock de candidate, `as any` para tipo Prisma, `id` y `applicationId` a la expectativa  
 - `backend/jest.config.js` — añadido `testPathIgnorePatterns: ['/node_modules/', '/dist/']`  
 **Resultado:** ✅ Backend: 4/4 tests pasan. Frontend: 10/10 tests pasan.
+
+---
+
+## [2026-05-24] Prompt #14 — Usuario → Fix-1: Botones "Ver proceso" y "Editar" no navegan
+
+**Origen:** Usuario directo  
+**Instrucción:** "Ingresé a http://localhost:3000/positions y al hacer clic en cualquier botón de 'ver proceso' o 'editar' el sistema no hace absolutamente nada."  
+**Diagnóstico (3 causas raíz):**
+1. Botones en `Positions.tsx` sin `onClick` — completamente inertes
+2. Tipo `Position` y `mockPositions` sin campo `id` — imposible construir ruta `/positions/:id`
+3. Sin endpoint `GET /position/` en el backend — sin datos reales con IDs
+**Archivos creados/modificados:**
+- `docs/IA/fix/fix-1-plan.md` — plan de corrección con diagnóstico completo
+- `backend/src/domain/models/Position.ts` — añadido `static async findAll()`
+- `backend/src/application/services/positionService.ts` — añadido `getAllPositionsService()`
+- `backend/src/presentation/controllers/positionController.ts` — añadido `getAllPositions`
+- `backend/src/routes/positionRoutes.ts` — añadida ruta `GET /`
+- `backend/src/application/services/positionService.test.ts` — 3 nuevos tests
+- `frontend/src/services/positionService.ts` — añadido `getAllPositions()` + `PositionSummary`
+- `frontend/src/services/positionService.test.ts` — 2 nuevos tests
+- `frontend/src/components/Positions.tsx` — reescrito: useNavigate, onClick, fetch API real, filtros, loading/error states
+- `frontend/src/components/Positions.test.tsx` — nuevo archivo con 5 tests  
+**Resultado:** ✅ Backend: 7/7. Frontend: 17/17.
+
+---
+
+## [2026-05-24] Prompt #15 — Usuario → Fix-2: Tablas de DB no existen
+
+**Origen:** Usuario directo  
+**Instrucción:** "Al crear un candidato me aparece este error: The table `public.Candidate` does not exist in the current database."  
+**Diagnóstico:** 4 migraciones Prisma nunca aplicadas. La DB `LTIdb` existía pero estaba vacía.  
+**Acciones (ejecutadas por agente `apply-migrations-and-seed`):**
+1. `npx prisma migrate deploy` — aplicó 4 migraciones, creó todas las tablas
+2. Seed manual — insertó datos iniciales (empresa, posiciones, candidatos, etc.)  
+**Archivos modificados:**
+- `docs/IA/fix/fix-2-plan.md` — plan de corrección con diagnóstico completo
+- `backend/package.json` — añadidos scripts `prisma:migrate`, `prisma:seed` y bloque `"prisma": { "seed": "..." }`  
+**Resultado:** ✅ `GET /position/` retorna 2 posiciones reales. Backend: 7/7 tests.
+
+---
+
+## [2026-05-24] Prompt #16 — Usuario → Refinar agentes, revisar gaps Fix-1/Fix-2, crear nuevos agentes
+
+**Origen:** Usuario directo  
+**Instrucción:** "Revisar fix 1 y 2, más los prompts y documentación del proyecto para refinar los prompts de los agentes. Revisa si es necesario crear nuevos agentes y/o skills."  
+**Análisis de gaps (lo que los agentes fallaron en detectar):**
+- Fix-1: `implementation-planner` no auditó páginas existentes que enlazan a nuevas features; `frontend-expert` no verificó navegación E2E; `test-specialist` no cubrió tests de navegación con IDs reales
+- Fix-2: ningún agente verificó estado de migraciones DB antes de declarar "completo"; sin agente de DB
+**Archivos modificados (agente `refine-agents`):**
+- `.github/agents/orchestator.agent.md` — DB State Check obligatorio, Existing Page Audit, Integration Checklist, delegación a db-admin y code-reviewer
+- `.github/agents/implementation-planner.agent.md` — prereqs de DB, REQ de integración obligatorio, checklist E2E/mock/seed
+- `.github/agents/frontend-expert.agent.md` — Existing Page Audit Rule, Mock Data Red Flag, verificación de navegación
+- `.github/agents/backend-expert.agent.md` — DB Health Check, List Endpoint Rule, Seed Verification
+- `.github/agents/test-specialist.agent.md` — Navigation Tests Rule, Mock Data Trap, smoke test pattern, contract verification
+**Archivos creados:**
+- `.github/agents/db-admin.agent.md` — nuevo agente para migraciones, seed y verificación de DB
+- `.github/agents/code-reviewer.agent.md` — nuevo agente para auditoría de completitud: navegación, contratos API, mock data, smoke tests E2E  
+**Validación final:**
+- ✅ Backend: 7/7 tests
+- ✅ Frontend: 17/17 tests
+- ✅ Smoke tests: `GET /position/` → 2 posiciones; `/position/1/interviewflow` → 3 pasos; `/position/1/candidates` → 3 candidatos
+

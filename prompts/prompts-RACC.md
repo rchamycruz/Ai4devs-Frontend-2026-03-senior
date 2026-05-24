@@ -212,3 +212,41 @@ Crear un plan para todo lo siguiente y guardarlo en `docs/IA/first-plan.md`.
 - ✅ Frontend: 17/17 tests
 - ✅ Smoke tests: `GET /position/` → 2 posiciones; `/position/1/interviewflow` → 3 pasos; `/position/1/candidates` → 3 candidatos
 
+## [2026-05-24] Prompt #17 — Fix-3: Cuatro issues post-lanzamiento (Agente Principal + subagentes)
+
+**Origen:** Usuario directo
+
+### Instrucción del usuario:
+Resolver 4 issues: (1) solo 2 posiciones en DB, (2) kanban vacío sin mensaje, (3) análisis de seguridad de IDs secuenciales, (4) interfaz de edición de posición. Crear plan, separar en ramas Git.
+
+**Ramas creadas y mergeadas a main:**
+- ix/fix-3-db-seed — Añadió position3 (Product Designer), interviewFlow3, steps para flujos 2 y 3, applications adicionales. DB: 3 posiciones completas.
+- ix/fix-4-kanban-empty-state — Empty state cuando columns=0 y cuando totalCandidates=0. 2 tests nuevos.
+- eature/edit-position — EditPosition.tsx + GET/PUT /position/:id backend + tests. Botón Editar navega a /positions/:id/edit.
+- security/fix-5-id-exposure — Análisis CVSS 9.1, credenciales hardcodeadas, .gitignore activado, DB port a localhost only.
+
+**Archivos creados:**
+- rontend/src/components/EditPosition.tsx — formulario completo con validación, loading/saving states, Bootstrap
+- rontend/src/components/EditPosition.test.tsx — 5 tests
+- docs/IA/fix/fix-3-plan.md — plan de las 4 ramas
+- docs/IA/fix/security-analysis.md — análisis CVSS 9.1 del agente de seguridad
+- docs/IA/fix/security-plan.md — plan de remediación en 3 fases
+- ackend/.env.example — plantilla de variables de entorno
+
+**Archivos modificados:**
+- ackend/src/application/services/positionService.ts — getPositionByIdService, updatePositionService
+- ackend/src/presentation/controllers/positionController.ts — getPositionById, updatePosition
+- ackend/src/routes/positionRoutes.ts — GET /:id, PUT /:id
+- ackend/src/application/services/positionService.test.ts — +4 tests (11 total)
+- rontend/src/App.js — ruta /positions/:id/edit
+- rontend/src/components/Positions.tsx — botón Editar navega en vez de alert()
+- rontend/src/services/positionService.ts — getPositionById, updatePosition, PositionDetail interface
+- ackend/prisma/schema.prisma — url hardcodeada → env("DATABASE_URL")
+- .gitignore — .env ahora realmente ignorado
+- docker-compose.yml — DB port limitado a 127.0.0.1
+
+**Validación final:**
+- ✅ Backend: 11/11 tests (4 suites)
+- ✅ Frontend: 24/24 tests (4 suites)
+- ✅ Seguridad: credenciales hardcodeadas corregidas, .gitignore activado
+- ✅ DB: 3 posiciones con candidatos y flujos completos

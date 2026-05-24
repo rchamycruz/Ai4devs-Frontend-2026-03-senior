@@ -1,4 +1,9 @@
-import { getInterviewFlow, getCandidatesByPosition, updateCandidateStage } from './positionService';
+import { getInterviewFlow, getCandidatesByPosition, updateCandidateStage, getAllPositions } from './positionService';
+
+const mockPositionsList = [
+  { id: 1, title: 'Senior Backend Engineer', status: 'Open', location: 'Remote', applicationDeadline: '2024-12-31' },
+  { id: 2, title: 'Junior Android Engineer', status: 'Closed', location: 'Madrid', applicationDeadline: '2024-11-15' },
+];
 
 const mockInterviewFlowResponse = {
   interviewFlow: {
@@ -85,5 +90,28 @@ describe('positionService', () => {
     (global.fetch as jest.Mock).mockRejectedValue(new Error('Network error'));
 
     await expect(getCandidatesByPosition(1)).rejects.toThrow('Network error');
+  });
+
+  it('getAllPositions retorna lista de posiciones correctamente', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: jest.fn().mockResolvedValue(mockPositionsList),
+    });
+
+    const result = await getAllPositions();
+
+    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/position/'));
+    expect(result).toHaveLength(2);
+    expect(result[0].id).toBe(1);
+    expect(result[0].title).toBe('Senior Backend Engineer');
+  });
+
+  it('getAllPositions lanza error cuando la API responde con status no OK', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: false,
+      status: 500,
+    });
+
+    await expect(getAllPositions()).rejects.toThrow('Error 500');
   });
 });

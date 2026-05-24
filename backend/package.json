@@ -10,7 +10,12 @@
         "test": "jest",
         "prisma:init": "npx prisma init",
         "prisma:generate": "npx prisma generate",
+        "prisma:migrate": "npx prisma migrate deploy",
+        "prisma:seed": "ts-node-dev --transpile-only prisma/seed.ts",
         "start:prod": "npm run build && npm start"
+    },
+    "prisma": {
+        "seed": "ts-node-dev --transpile-only prisma/seed.ts"
     },
     "keywords": [],
     "author": "",

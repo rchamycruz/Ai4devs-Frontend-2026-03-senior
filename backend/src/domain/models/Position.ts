@@ -84,6 +84,19 @@ export class Position {
         return new Position(data);
     }
 
+    static async findAll(): Promise<Position[]> {
+        const data = await prisma.position.findMany({
+            select: {
+                id: true,
+                title: true,
+                status: true,
+                location: true,
+                applicationDeadline: true,
+            }
+        });
+        return data.map(item => new Position(item));
+    }
+
     static async findOneWithInterviewFlow(id: number): Promise<Position | null> {
         const data = await prisma.position.findUnique({
             where: { id: id },

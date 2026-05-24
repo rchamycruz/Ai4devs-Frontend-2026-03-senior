@@ -40,6 +40,22 @@ export interface UpdateStageResponse {
   };
 }
 
+export interface PositionSummary {
+  id: number;
+  title: string;
+  status: string;
+  location: string;
+  applicationDeadline: string | null;
+}
+
+export const getAllPositions = async (): Promise<PositionSummary[]> => {
+  const response = await fetch(`${API_URL}/position/`);
+  if (!response.ok) {
+    throw new Error(`Error ${response.status}: No se pudieron obtener las posiciones`);
+  }
+  return response.json() as Promise<PositionSummary[]>;
+};
+
 export const getInterviewFlow = async (positionId: number): Promise<InterviewFlowResponse> => {
   const response = await fetch(`${API_URL}/position/${positionId}/interviewflow`);
   if (!response.ok) {

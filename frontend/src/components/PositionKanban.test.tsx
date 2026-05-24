@@ -89,4 +89,24 @@ describe('PositionKanban', () => {
       expect(emptyMessages.length).toBeGreaterThanOrEqual(1);
     });
   });
+
+  it('muestra mensaje informativo cuando el proceso no tiene etapas configuradas', async () => {
+    mockGetInterviewFlow.mockResolvedValue({
+      positionName: 'Posición sin etapas',
+      interviewFlow: { id: 99, description: 'empty', interviewSteps: [] },
+    });
+    mockGetCandidatesByPosition.mockResolvedValue([]);
+    renderWithRouter();
+    await waitFor(() => {
+      expect(screen.getByText(/Este proceso aún no tiene etapas configuradas/)).toBeInTheDocument();
+    });
+  });
+
+  it('muestra banner cuando hay etapas pero ningún candidato en el proceso', async () => {
+    mockGetCandidatesByPosition.mockResolvedValue([]);
+    renderWithRouter();
+    await waitFor(() => {
+      expect(screen.getByText(/No hay candidatos en este proceso actualmente/)).toBeInTheDocument();
+    });
+  });
 });

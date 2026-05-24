@@ -147,6 +147,23 @@ const PositionKanban: React.FC = () => {
     );
   }
 
+  if (columns.length === 0) {
+    return (
+      <Container className="mt-5">
+        <Button variant="link" className="p-0 mb-3 text-dark" onClick={() => navigate('/positions')}>
+          <ArrowLeft className="me-1" /> Volver a posiciones
+        </Button>
+        <h2 className="mb-4">{positionName}</h2>
+        <Alert variant="info">
+          Este proceso aún no tiene etapas configuradas. Contacta con un administrador para
+          configurar el flujo de entrevistas.
+        </Alert>
+      </Container>
+    );
+  }
+
+  const totalCandidates = columns.reduce((sum, col) => sum + col.candidates.length, 0);
+
   return (
     <Container fluid className="mt-4 px-4">
       {/* Cabecera */}
@@ -165,6 +182,12 @@ const PositionKanban: React.FC = () => {
       {moveError && (
         <Alert variant="warning" dismissible onClose={() => setMoveError('')} className="mb-3">
           {moveError}
+        </Alert>
+      )}
+
+      {totalCandidates === 0 && (
+        <Alert variant="secondary" className="mb-3">
+          No hay candidatos en este proceso actualmente.
         </Alert>
       )}
 

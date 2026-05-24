@@ -23,6 +23,12 @@ async function main() {
     },
   });
 
+  const interviewFlow3 = await prisma.interviewFlow.create({
+    data: {
+      description: 'Product & design interview process',
+    },
+  });
+
   // Create Positions
   const position1 = await prisma.position.create({
     data: {
@@ -65,6 +71,28 @@ async function main() {
       responsibilities: 'Analyze data sets to derive business insights and develop predictive models.',
       companyDescription: 'LTI is a leading HR solutions provider.',
       applicationDeadline: new Date('2024-12-31')
+    },
+  });
+
+  const position3 = await prisma.position.create({
+    data: {
+      title: 'Product Designer',
+      description: 'Design user-centered digital products.',
+      status: 'Open',
+      isVisible: true,
+      location: 'Hybrid',
+      jobDescription: 'UX/UI design, user research and prototyping',
+      companyId: company1.id,
+      interviewFlowId: interviewFlow3.id,
+      salaryMin: 45000,
+      salaryMax: 70000,
+      employmentType: 'Full-time',
+      benefits: 'Health insurance, Remote days, Learning budget',
+      contactInfo: 'hr@lti.com',
+      requirements: '3+ years of UX/UI design experience, proficiency in Figma',
+      responsibilities: 'Design interfaces, conduct user research and build prototypes.',
+      companyDescription: 'LTI is a leading HR solutions provider.',
+      applicationDeadline: new Date('2025-03-31')
     },
   });
 
@@ -211,9 +239,14 @@ async function main() {
     },
   });
 
-  
+  const interviewType4 = await prisma.interviewType.create({
+    data: {
+      name: 'Portfolio Review',
+      description: 'Assess design portfolio and case studies',
+    },
+  });
 
-  // Create Interview Steps
+  // Create Interview Steps — Flow 1 (Development)
   const interviewStep1 = await prisma.interviewStep.create({
     data: {
       interviewFlowId: interviewFlow1.id,
@@ -237,7 +270,63 @@ async function main() {
       interviewFlowId: interviewFlow1.id,
       interviewTypeId: interviewType3.id,
       name: 'Manager Interview',
+      orderIndex: 3,
+    },
+  });
+
+  // Create Interview Steps — Flow 2 (Data Science)
+  const interviewStep4 = await prisma.interviewStep.create({
+    data: {
+      interviewFlowId: interviewFlow2.id,
+      interviewTypeId: interviewType1.id,
+      name: 'CV Screening',
+      orderIndex: 1,
+    },
+  });
+
+  const interviewStep5 = await prisma.interviewStep.create({
+    data: {
+      interviewFlowId: interviewFlow2.id,
+      interviewTypeId: interviewType2.id,
+      name: 'Technical Assessment',
       orderIndex: 2,
+    },
+  });
+
+  const interviewStep6 = await prisma.interviewStep.create({
+    data: {
+      interviewFlowId: interviewFlow2.id,
+      interviewTypeId: interviewType3.id,
+      name: 'Final Interview',
+      orderIndex: 3,
+    },
+  });
+
+  // Create Interview Steps — Flow 3 (Product & Design)
+  const interviewStep7 = await prisma.interviewStep.create({
+    data: {
+      interviewFlowId: interviewFlow3.id,
+      interviewTypeId: interviewType1.id,
+      name: 'HR Screening',
+      orderIndex: 1,
+    },
+  });
+
+  const interviewStep8 = await prisma.interviewStep.create({
+    data: {
+      interviewFlowId: interviewFlow3.id,
+      interviewTypeId: interviewType4.id,
+      name: 'Portfolio Review',
+      orderIndex: 2,
+    },
+  });
+
+  const interviewStep9 = await prisma.interviewStep.create({
+    data: {
+      interviewFlowId: interviewFlow3.id,
+      interviewTypeId: interviewType3.id,
+      name: 'Design Challenge',
+      orderIndex: 3,
     },
   });
 
@@ -266,7 +355,7 @@ async function main() {
       positionId: position1.id,
       candidateId: candidate1.id,
       applicationDate: new Date(),
-      currentInterviewStep: interviewStep2.id,
+      currentInterviewStep: interviewStep2.id,  // Technical Interview (flow1)
     },
   });
 
@@ -275,7 +364,7 @@ async function main() {
       positionId: position2.id,
       candidateId: candidate1.id,
       applicationDate: new Date(),
-      currentInterviewStep: interviewStep2.id,
+      currentInterviewStep: interviewStep5.id,  // Technical Assessment (flow2)
     },
   });
 
@@ -284,7 +373,7 @@ async function main() {
       positionId: position1.id,
       candidateId: candidate2.id,
       applicationDate: new Date(),
-      currentInterviewStep: interviewStep2.id,
+      currentInterviewStep: interviewStep2.id,  // Technical Interview (flow1)
     },
   });
 
@@ -293,7 +382,25 @@ async function main() {
       positionId: position1.id,
       candidateId: candidate3.id,
       applicationDate: new Date(),
-      currentInterviewStep: interviewStep1.id,
+      currentInterviewStep: interviewStep1.id,  // Initial Screening (flow1)
+    },
+  });
+
+  const application5 = await prisma.application.create({
+    data: {
+      positionId: position2.id,
+      candidateId: candidate2.id,
+      applicationDate: new Date(),
+      currentInterviewStep: interviewStep4.id,  // CV Screening (flow2)
+    },
+  });
+
+  const application6 = await prisma.application.create({
+    data: {
+      positionId: position3.id,
+      candidateId: candidate3.id,
+      applicationDate: new Date(),
+      currentInterviewStep: interviewStep7.id,  // HR Screening (flow3)
     },
   });
 
@@ -312,7 +419,7 @@ async function main() {
       },
       {
         applicationId: application2.id,
-        interviewStepId: interviewStep1.id,
+        interviewStepId: interviewStep4.id,
         employeeId: employee1.id,
         interviewDate: new Date(),
         result: 'Passed',
@@ -327,7 +434,16 @@ async function main() {
         result: 'Passed',
         score: 4,
         notes: 'Good technical skills',
-      }
+      },
+      {
+        applicationId: application5.id,
+        interviewStepId: interviewStep4.id,
+        employeeId: employee2.id,
+        interviewDate: new Date(),
+        result: 'Passed',
+        score: 3,
+        notes: 'Solid background in statistics',
+      },
     ],
   });
 }
